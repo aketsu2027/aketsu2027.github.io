@@ -20,7 +20,7 @@ function music(i=0){
  const mode=tabs(['OST 플레이리스트','주제곡 · 가사'],i,'music')
  if(i===0){
  song.pause()
- show('ORIGINAL SOUNDTRACK','사선의 백일몽',mode+`<div class="playlist"><iframe title="사선의 백일몽 Playlist" src="https://www.youtube.com/embed/6LQhY_odUOg?playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="row"><a class="line" href="https://youtu.be/6LQhY_odUOg" target="_blank" rel="noopener">YouTube에서 듣기 ↗</a><span class="note">${location.protocol==='file:'?'로컬 파일에서는 YouTube 링크를 이용해 주세요.':'다른 메뉴로 이동하면 영상 재생이 멈춥니다.'}</span></div>`)
+ show('ORIGINAL SOUNDTRACK','사선의 백일몽',mode+`<div class="playlist"><iframe title="사선의 백일몽 Playlist" src="https://www.youtube.com/embed/WYM-UVSoj00?playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="row"><a class="line" href="https://youtu.be/WYM-UVSoj00" target="_blank" rel="noopener">YouTube에서 듣기 ↗</a><span class="note">${location.protocol==='file:'?'로컬 파일에서는 YouTube 링크를 이용해 주세요.':'다른 메뉴로 이동하면 영상 재생이 멈춥니다.'}</span></div>`)
  }else{
  show('ORIGINAL SOUNDTRACK','明日も僕であるために',mode+'<p>내일도 나로 살아가기 위해</p><button class="red" id="themePlay" onclick="toggleSong()">'+(song.paused?'▷ 재생':'Ⅱ 일시정지')+'</button><div id="lyricBody"></div>')
  setLyrics(0)
