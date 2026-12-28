@@ -1,4 +1,4 @@
-const $one=s=>document.querySelector(s)
+﻿const $one=s=>document.querySelector(s)
 const stillNames=['창밖','비','미소','약속','이별']
 const lettering=['SAKUYA','REI','MINATO','AKI','KANAME','TOYA']
 const drift=document.createElement('div')
@@ -40,29 +40,43 @@ function reader(){
  const docs=[...inside.querySelectorAll(':scope>details')]
  const book=document.createElement('section')
  book.className='book'
- book.innerHTML='<aside><div class="chapters"></div></aside><div class="sheet"><div class="leafNav"><button aria-label="이전 문서">← 이전</button><small></small><button aria-label="다음 문서">다음 →</button></div><select aria-label="문서 목록"></select><div class="paper" tabindex="0"></div></div>'
- const [prev,next]=book.querySelectorAll('button'),list=book.querySelector('select'),menu=book.querySelector('.chapters'),page=book.querySelector('.paper')
+ book.innerHTML='<aside><div class="chapters"></div></aside><div class="sheet"><div class="leafNav"><button aria-label="이전 문서">← 이전</button><small></small><button aria-label="다음 문서">다음 →</button></div><button class="docToggle" aria-expanded="false" aria-controls="docList">문서 목록</button><div id="docList" class="chapters"></div><div class="paper" tabindex="0"></div></div>'
+ const [prev,next]=book.querySelectorAll('button'),list=book.querySelector('#docList'),toggle=book.querySelector('.docToggle'),menu=book.querySelector('.chapters'),page=book.querySelector('.paper')
  const banner=inside.querySelector('.banner')
  book.querySelector('aside').prepend(banner)
  let index=-1
  docs.forEach((doc,i)=>{
  const title=doc.querySelector('summary').textContent
  const b=document.createElement('button');b.textContent=title;b.onclick=()=>turn(i);menu.append(b)
- list.add(new Option(title,i));doc.remove()
+ const item=b.cloneNode(true)
+ item.onclick=()=>{turn(i);setList(false);toggle.focus({preventScroll:true})}
+ list.append(item);doc.remove()
  })
  inside.append(book)
  function turn(n){
  if(!docs[n]||n===index)return
  const dir=n>index?1:-1,first=index<0
- index=n;list.selectedIndex=n
+ index=n;setList(false)
+
+
  prev.disabled=!n;next.disabled=n===docs.length-1
  book.querySelector('small').textContent='0'+(n+1)+' / 0'+docs.length
- Array.from(menu.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===n)))
+ for(const group of [menu,list])Array.from(group.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===n)))
  const doc=docs[n];doc.open=!doc.classList.contains('lock')
  if(doc.open)doc.querySelector('summary').tabIndex=-1;page.replaceChildren(doc);page.scrollTop=0
  if(!first&&!motionOff.matches)doc.animate([{opacity:.68,translate:dir*7+'px 0'},{opacity:1,translate:'0 0'}],{duration:145,easing:'ease-out'})
  }
- prev.onclick=()=>turn(index-1);next.onclick=()=>turn(index+1);list.onchange=()=>turn(list.selectedIndex)
+ prev.onclick=()=>turn(index-1);next.onclick=()=>turn(index+1)
+ function setList(open){
+ toggle.setAttribute('aria-expanded',String(open))
+ toggle.textContent=open?'목록 닫기':'문서 목록'
+ }
+ toggle.onclick=()=>setList(toggle.getAttribute('aria-expanded')!=='true')
+ book.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&toggle.getAttribute('aria-expanded')==='true'){
+ e.preventDefault();setList(false);toggle.focus({preventScroll:true})
+ }
+ })
  let touch
  page.ontouchstart=e=>touch=e.touches.length===1?e.touches[0]:null
  page.ontouchend=e=>{

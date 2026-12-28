@@ -118,7 +118,7 @@ body:not(.entered) .drift *,body:has(dialog[open]) .drift *,body:has(#pause[aria
 .chapters button[aria-pressed=true]{color:#ffe1b3;background:#e3b77512;box-shadow:inset 2px 0 #deb87c}
 .sheet{display:flex;flex-direction:column;min-height:0;overflow:hidden;background:#191b21;border:1px solid #ffffff17}
 .sheet .leafNav{padding:0 18px;border:0;border-bottom:1px solid #ffffff1c;flex:none}
-.sheet select{display:none}
+.docToggle,#docList{display:none}
 .paper{padding:clamp(16px,3vw,38px);flex:1;overflow-x:hidden}
 .paper details{border:0;padding:0}
 .paper summary{font:600 clamp(18px,1.6vw,24px)/1.55 Batang,serif;color:#fbe2bd;word-break:keep-all;padding:0 0 14px}
@@ -127,7 +127,16 @@ body:not(.entered) .drift *,body:has(dialog[open]) .drift *,body:has(#pause[aria
 @media(max-width:800px){
 #panel[data-mode="5"] #inside{padding:18px 14px calc(78px + env(safe-area-inset-bottom))}
 .book{display:flex;flex-direction:column;gap:0}.book aside{display:none}.sheet{flex:1}
-.sheet select{display:block;width:100%;background:#11131a;border:none;border-bottom:1px solid #ffffff19;color:#e6e1d9;padding:12px;font-size:14px;flex:none}
+ .sheet,.book,.paper{min-width:0}
+.sheet .docToggle{display:flex;align-items:center;justify-content:space-between;flex:none;width:100%;padding:0 16px;height:44px;background:#11131a;border-bottom:1px solid #ffffff19;font-size:14px;color:#f0e5d4}
+.docToggle:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.docToggle[aria-expanded=true]:after{transform:rotate(225deg)}
+.docToggle[aria-expanded=true]+#docList{display:block;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.docToggle[aria-expanded=true]~.paper{display:none}
+#docList button,.paper summary{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+#docList button{min-height:48px;padding:13px 16px;font-size:14px}
+#panel[data-mode="5"] #inside .tabs{margin-inline:0;padding-inline:0;width:100%}
+#panel[data-mode="5"] #inside .tabs button{white-space:normal;overflow-wrap:anywhere}
 #panel[data-mode="5"] #inside>h2{font-size:23px}
 }
 .sheet .leafNav small:before,.paper details:not(.lock) summary:after{display:none}
