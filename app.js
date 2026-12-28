@@ -1,7 +1,7 @@
 const names=['사쿠야','레이','미나토','아키','카나메','토오야'], clips=[6,1,3,10,13,14]
 let current=0,paused=false
 song.volume=.32
-function choose(n){current=n%6;document.querySelector('article p').textContent='“'+quote(current)+'”';num.textContent='0'+(current+1);film.poster=clips[current]+'.jpg';film.src=clips[current]+'.mp4';film.autoplay=!paused;if(!paused)film.play().catch(()=>{});[...strip.children].forEach((b,i)=>b.classList.toggle('active',i===current))}
+function choose(n){current=(n+6)%6;shiftScene(current);document.querySelector('article p').textContent='“'+quote(current)+'”';num.textContent='0'+(current+1);film.poster=clips[current]+'.jpg';film.src=clips[current]+'.mp4';film.autoplay=!paused;if(!paused)film.play().catch(()=>{});[...strip.children].forEach((b,i)=>b.classList.toggle('active',i===current))}
 strip.innerHTML=names.map((n,i)=>`<button onclick="choose(${i})" class="${i?'':'active'}"><img src="${clips[i]}.jpg" alt=""><span>${n}</span></button>`).join('')
 function freeze(){paused=!film.paused;if(paused)film.pause();else film.play();pause.textContent=paused?'▶':'Ⅱ';pause.ariaLabel=paused?'배경 영상 재생':'배경 영상 정지'}
 function home(){panel.close();choose(0);document.querySelector('nav').classList.remove('open')}
@@ -9,7 +9,7 @@ function toggleSong(){if(song.paused)song.play();else song.pause()}
 song.onplay=()=>statusText.textContent='ON';song.onpause=()=>statusText.textContent='OFF'
 function talk(i){if(voice.dataset.track===String(i)&&!voice.paused){voice.pause();song.volume=.32;return}voice.dataset.track=String(i);voice.src=voiceClips[i];song.volume=.07;voice.play()}
 voice.onended=()=>song.volume=.32
-function show(tag,title,html){dockNav(tag);document.querySelector('nav').classList.remove('open');film.pause();voice.pause();song.volume=.32;inside.innerHTML='<div class="eyebrow">'+tag+'</div><h2>'+title+'</h2>'+html;if(!panel.open)panel.showModal();panel.scrollTop=0;const active=inside.querySelector('.tabs .on');if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.clientWidth/2}
+function show(tag,title,html){transitionPage();dockNav(tag);document.querySelector('nav').classList.remove('open');film.pause();voice.pause();song.volume=.32;inside.innerHTML='<div class="eyebrow">'+tag+'</div><h2>'+title+'</h2>'+html;if(!panel.open)panel.showModal();panel.scrollTop=0;const active=inside.querySelector('.tabs .on');if(active)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.clientWidth/2}
 panel.onclose=()=>{inside.replaceChildren();voice.pause();song.volume=.32;if(!paused)film.play().catch(()=>{})}
 panel.onclick=e=>{if(e.target===panel)panel.close()}
 const video=n=>`<video class="wide" src="${n}.mp4" poster="${n}.jpg" autoplay muted loop playsinline controls></video>`
@@ -224,7 +224,7 @@ function cast(i=0,j=0){
  show('PERSONNEL   /   0'+(i+1)+' — 06','인물 기록',crew(i,'cast')+`<div class="stage" id="stage">${pic}<div class="identity"><small>${i?'특무방위청':'이클립스'}</small><h2>${db[a].split(' (')[0]} <i>${db[a].split('(')[1].slice(0,-1)}</i></h2>${info[5].split(': ')[1]}<div class="stats">${[2,3,4,6].map(k=>'<span>'+info[k].split(': ')[1].split(',')[0]+'</span>').join('')}</div><p>“${quote(i)}”</p><button class="line" onclick="talk(${[5,2,3,6,7,8][i]})">▷ 대사 듣기</button> ${i?'':'<button class="line" onclick="talk(4)">과거 음성</button>'}</div></div>`+tabs(['영상','전용기','사복','출격','휴식','전투','네임카드'],j,'changeLook')+`<div class="row"><button class="red" onclick="maker(${i})">관계 설정 ↗</button><button class="line" onclick="showBonds(${i})">인물 관계도</button></div>`+essay(a+40,a+50)+fold('프로필과 외형',a+10,a+40)+fold('일상과 화법',a+50,units[i])+fold('전용 기체',units[i],units[i]+6)+fold('연애관과 주변 인물',units[i]+6,ends[i])+fold('봉인된 과거',ends[i]+1,nexts[i],true))
  let x;stage.ontouchstart=e=>x=e.touches[0].clientX;stage.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>70)cast((i+(dx<0?1:5))%6)}
 }
-function changeLook(j){cast(selected,j)}
+function changeLook(j){const y=panel.scrollTop;cast(selected,j);panel.scrollTop=y}
 document.addEventListener('keydown',e=>{if(panel.open&&panel.dataset.mode==='0'&&['ArrowLeft','ArrowRight'].includes(e.key))cast((selected+(e.key==='ArrowLeft'?5:1))%6)})
 const bondLabels=[
  ['옛 상관과의 대립','옛 전우에 대한 미안함','질투와 적의','공조의 가능성'],
@@ -258,11 +258,7 @@ function atlas(i=5){
  const content=i===5?city+essay(175,181):i===4?essay(227,233)+'<details class="lock"><summary>◇　스포일러 열람 · 제0구역 내부</summary>'+photo(4)+essay(234,245)+'</details>':photo(i)+essay([187,217,181,245][i],[217,227,187,259][i])
  show('ATLAS  /  BABEL','바벨 구역도','<div class="tabs">'+order.map(k=>`<button class="${k===i?'on':''}" onclick="atlas(${k})">${labels[k]}</button>`).join('')+'</div>'+content)
 }
-function zoomPlace(i){
- const v=document.createElement('dialog');v.className='zoomPlace'
- v.innerHTML=`<img src="place${i}.webp" alt="${zones[i]||'바벨 전경'}"><button class="close" aria-label="확대 닫기">×</button>`
- panel.append(v);v.onclick=()=>v.close();v.onclose=()=>v.remove();v.showModal()
-}
+function zoomPlace(i){inspectArt('place'+i+'.webp',zones[i]||'바벨 전경')}
 function world(i=0){let sets=[[[9,25]],[[51,75],[75,109],[109,129],[141,171]],[[263,289],[289,311]],[[311,331],[331,357],[357,369]],[[369,395],[395,401]]][i];show('WORLD   /   BABEL','세계 기록',tabs(['작품 개요','연대기','세력','아이기스와 성흔','일상'],i,'world')+video([4,0,12,8,15][i])+'<div class="row"><button class="line" onclick="talk(1)">▷ 나레이션</button><button class="line" onclick="atlas(5)">구역도 ↗</button></div>'+sets.map(([a,b],k)=>k?fold(db[a],a+1,b):essay(a,b)).join('')+(i===1?fold('내전의 이면',130,141,true):i===4?fold('세 갈래 가치관',402,415,true):''))}
 const ids=[1165,1199,1243,1287,1331,1375,1419,1467,1481,1497,1513,1529,1545,1561,1577,1593]
 function codex(i){let a=ids[i],b=ids[i+1],k=db.findIndex((x,j)=>j>a&&x.startsWith('《'));show('TARGET  /  IDENTIFICATION','이단기 식별 도감',tabs(ids.slice(0,-1).map((_,j)=>j?'C-'+String(j).padStart(2,'0'):'양산기'),i,'codex')+`<div class="split"><img class="wide" src="c${i}.webp" alt="${db[a]}"><div><h3>${db[a]}</h3>${essay(a+1,k)}<button class="line" onclick="talk(0)">▷ 미확인 무전</button>${fold('신원 기록',k+1,i===6?1463:b,true)}</div></div>`)}

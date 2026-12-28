@@ -1,14 +1,14 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>사선의 백일몽 · DAYDREAM</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7"><link rel="stylesheet" href="cover.css">
 <body><main>
 <video id="film" muted autoplay loop playsinline poster="6.jpg" src="6.mp4"></video><div class="shade"></div>
 <header><button class="brand" onclick="home()"><i></i>사선의 백일몽</button><nav><button onclick="world()">세계 기록</button><button onclick="cast(0)">인물</button><button onclick="showBonds(0)">관계도</button><button onclick="atlas(5)">지도</button><button onclick="music()">OST</button></nav><button class="sound" onclick="toggleSong()"><b>▎▏▍▏</b> BGM <span id="statusText">OFF</span></button><button class="menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button></header>
-<div id="snow"></div><article><small>死線の白昼夢　 /　 BABEL</small><h1 aria-label="사선의 백일몽"><img src="title0.webp" alt="" style="--n:0"><img src="title1.webp" alt="" style="--n:1"><img src="title2.webp" alt="" style="--n:2"><img src="title3.webp" alt="" style="--n:3"><img src="title4.webp" alt="" style="--n:4"></h1>
-<p>“오랜만이야. 아직도, 그 사람 대신 아파하고 있어?”</p>
-<div class="actions"><button class="red" onclick="cast(current)">바벨 진입 <strong>→</strong></button><button class="make" onclick="maker()">페르소나 제작 ↗</button><button class="pv" onclick="pv()"><span>▶</span> PV 감상</button></div></article>
+<div id="snow"></div><article><h1 class="mark" aria-label="사선의 백일몽"><span class="blood"></span><span class="light"></span></h1>
+<div class="caption"><span id="speaker">사쿠야</span><small id="affiliation">이클립스</small></div><p>“오랜만이야. 아직도, 그 사람 대신 아파하고 있어?”</p>
+<div class="actions"><button class="red" onclick="cast(current)">바벨 진입 <strong>→</strong></button><button class="make" onclick="maker()">페르소나 제작 ↗</button><button class="pv" onclick="openTrailer()"><span>▶</span> PV 감상</button></div></article>
 <footer><div class="count"><b id="num">01</b> / 06 <button aria-label="이전" onclick="choose(current+5)">←</button><button aria-label="다음" onclick="choose(current+1)">→</button></div><div id="strip"></div><button id="pause" aria-label="배경 영상 정지" onclick="freeze()">Ⅱ</button></footer>
 </main><dialog id="panel"><button class="close" aria-label="닫기" onclick="panel.close()">×</button><div id="inside"></div><div id="dock"></div></dialog>
-<audio id="song" loop preload="none" src="song.mp3"></audio><audio id="voice"></audio><script src="records.js"></script><script src="app.js"></script></body></html>
+<audio id="song" loop preload="none" src="song.mp3"></audio><audio id="voice"></audio><script src="records.js"></script><script src="app.js?v=7"></script><dialog id="trailer" aria-labelledby="pvTitle"><div class="cinema"><div class="pvHead"><b id="pvTitle">사선의 백일몽 <i>OFFICIAL PV</i></b><button aria-label="PV 닫기" onclick="trailer.close()">×</button></div><div id="screen"></div><div class="pvLinks"><button onclick="trailer.close();pv()">무음 장면 모음</button><a href="https://youtu.be/31thK8OFRwo" target="_blank" rel="noopener">YouTube ↗</a></div><div class="pvActions"><label><input id="skipToday" type="checkbox">오늘 하루 보지 않기</label><button onclick="trailer.close()">닫고 입장하기　→</button></div></div></dialog><script src="cover.js"></script></body></html>
 
 
 
