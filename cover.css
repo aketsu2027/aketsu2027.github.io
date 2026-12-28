@@ -143,3 +143,7 @@ body:not(.entered) .drift *,body:has(dialog[open]) .drift *,body:has(#pause[aria
 .sheet .leafNav small{font:12px monospace;letter-spacing:1px}
 .paper,.book aside{scrollbar-color:#696971 transparent}
 @media(max-width:800px){#panel[data-mode="5"] .tabs{display:grid;grid-template-columns:1.35fr 1fr 1.13fr;gap:4px}#panel[data-mode="5"] .tabs button{padding:10px 0;font-size:13px;min-width:0}}
+@media(max-width:800px){
+ /* Keep the butterfly above 夢, outside the small reading on its left. */
+ .mark .light .glyph:last-child img{clip-path:polygon(79.6% 0,100% 0,100% 100%,0 100%,0 21%,79.6% 21%)!important}
+}
