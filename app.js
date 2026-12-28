@@ -1,7 +1,7 @@
 const names=['사쿠야','레이','미나토','아키','카나메','토오야'], clips=[6,1,3,10,13,14]
 let current=0,paused=false
 song.volume=.32
-function choose(n){current=(n+6)%6;shiftScene(current);document.querySelector('article p').textContent='“'+quote(current)+'”';num.textContent='0'+(current+1);film.poster=clips[current]+'.jpg';film.src=clips[current]+'.mp4';film.autoplay=!paused;if(!paused)film.play().catch(()=>{});[...strip.children].forEach((b,i)=>b.classList.toggle('active',i===current))}
+function choose(n){current=(n+6)%6;changeSceneFX(current);shiftScene(current);document.querySelector('article p').textContent='“'+quote(current)+'”';num.textContent='0'+(current+1);film.poster=clips[current]+'.jpg';film.src=clips[current]+'.mp4';film.autoplay=!paused;if(!paused)film.play().catch(()=>{});[...strip.children].forEach((b,i)=>b.classList.toggle('active',i===current))}
 strip.innerHTML=names.map((n,i)=>`<button onclick="choose(${i})" class="${i?'':'active'}"><img src="${clips[i]}.jpg" alt=""><span>${n}</span></button>`).join('')
 function freeze(){paused=!film.paused;if(paused)film.pause();else film.play();pause.textContent=paused?'▶':'Ⅱ';pause.ariaLabel=paused?'배경 영상 재생':'배경 영상 정지'}
 function home(){panel.close();choose(0);document.querySelector('nav').classList.remove('open')}
@@ -61,7 +61,7 @@ function edit(i){
  if(i===0||i===5)profile.querySelector('[data-key="'+(i===0?11:12)+'"]').focus({preventScroll:true})
 }
 function resetProfile(){if(confirm('저장된 입력을 모두 지울까요?')){data={};save();edit()}}
-function preview(){let t=compact();out.textContent=t||'입력한 내용이 여기 표시됩니다.';chars.textContent=Array.from(t).length+'자';copyBtn.disabled=!t;copyBtn.textContent='복사하기';copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(t);copyBtn.textContent='복사 완료'}catch{window.getSelection().selectAllChildren(out);copyBtn.textContent='선택됨 · 직접 복사해 주세요'}}}
+function preview(){liveID();let t=compact();out.textContent=t||'입력한 내용이 여기 표시됩니다.';chars.textContent=Array.from(t).length+'자';copyBtn.disabled=!t;copyBtn.textContent='복사하기';copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(t);copyBtn.textContent='복사 완료'}catch{window.getSelection().selectAllChildren(out);copyBtn.textContent='선택됨 · 직접 복사해 주세요'}}}
 function result(){let t=compact();if(!t){alert('한 항목 이상 입력해 주세요.');return}show('PERSONA  /  '+(data[10]||scenes[2]),'크랙용 프로필','<div id="chars"></div><pre id="out"></pre><div class="row"><button class="red" id="copyBtn">복사하기</button><a class="line" id="download" download="사선의 백일몽_페르소나.txt">TXT 저장</a><button class="line" onclick="badge()">신분증 PNG</button><button class="line" onclick="edit()">수정</button></div>');preview();download.href='data:text/plain;charset=utf-8,'+encodeURIComponent(t)}
 const lyrics=[`태어난 의미도 알지 못한 채
 우리는 무언가를 지키고 있어.
@@ -222,7 +222,7 @@ function cast(i=0,j=0){
  selected=i;look=j
  let a=bios[i],info=lines(a+10,a+30),bio=lines(a+40,a+50)[1],pic=j===0?video(clips[i]).replace(' controls',''):`<img class="wide" src="${j===6?'card'+i:'g'+i+'-'+(j-1)}.webp" alt="${names[i]}">`
  show('PERSONNEL   /   0'+(i+1)+' — 06','인물 기록',crew(i,'cast')+`<div class="stage" id="stage">${pic}<div class="identity"><small>${i?'특무방위청':'이클립스'}</small><h2>${db[a].split(' (')[0]} <i>${db[a].split('(')[1].slice(0,-1)}</i></h2>${info[5].split(': ')[1]}<div class="stats">${[2,3,4,6].map(k=>'<span>'+info[k].split(': ')[1].split(',')[0]+'</span>').join('')}</div><p>“${quote(i)}”</p><button class="line" onclick="talk(${[5,2,3,6,7,8][i]})">▷ 대사 듣기</button> ${i?'':'<button class="line" onclick="talk(4)">과거 음성</button>'}</div></div>`+tabs(['영상','전용기','사복','출격','휴식','전투','네임카드'],j,'changeLook')+`<div class="row"><button class="red" onclick="maker(${i})">관계 설정 ↗</button><button class="line" onclick="showBonds(${i})">인물 관계도</button></div>`+essay(a+40,a+50)+fold('프로필과 외형',a+10,a+40)+fold('일상과 화법',a+50,units[i])+fold('전용 기체',units[i],units[i]+6)+fold('연애관과 주변 인물',units[i]+6,ends[i])+fold('봉인된 과거',ends[i]+1,nexts[i],true))
- let x;stage.ontouchstart=e=>x=e.touches[0].clientX;stage.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>70)cast((i+(dx<0?1:5))%6)}
+ album(i);let x;stage.ontouchstart=e=>x=e.touches[0].clientX;stage.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>70)cast((i+(dx<0?1:5))%6)}
 }
 function changeLook(j){const y=panel.scrollTop;cast(selected,j);panel.scrollTop=y}
 document.addEventListener('keydown',e=>{if(panel.open&&panel.dataset.mode==='0'&&['ArrowLeft','ArrowRight'].includes(e.key))cast((selected+(e.key==='ArrowLeft'?5:1))%6)})
@@ -248,7 +248,7 @@ function readBond(i,j){
  document.querySelectorAll('.edge').forEach((e,n)=>e.setAttribute('aria-pressed',String(n===j)))
  reading.className='tone'+r.tone
  reading.innerHTML=`<div class="bondTitle">${names[i]} <span>→</span> ${names[k]} <em>${r.label}</em></div><p>${r.text}</p><div class="bondButtons">${back<0?'':`<button onclick="showBonds(${k},${back})">⇄　${names[k]}의 시선으로 보기</button>`}<button onclick="cast(${k})">${names[k]} 인물 기록　↗</button></div>`
-}
+;pair(i,k)}
 const zones=['중심부 · 상층','하층 거주지','최외곽 방벽','외부 설원','제0구역']
 function atlas(i=5){
  const labels=[...zones,'바벨 전경'],order=[5,0,1,2,3,4]
@@ -256,13 +256,13 @@ function atlas(i=5){
  const photo=k=>`<button class="placePhoto" onclick="zoomPlace(${k})" aria-label="${labels[k]} 크게 보기"><img src="place${k}.webp" alt="${labels[k]}"><span>⤢　크게 보기</span></button>`
  const city=`<div class="city"><img src="place5.webp" alt="설원에 잠긴 원형 요새도시 바벨">${pins.map(([x,y],k)=>`<button style="left:${x}%;top:${y}%" onclick="atlas(${k})">${['상층','하층','외벽','설원','제0구역'][k]}</button>`).join('')}<button class="expandCity" onclick="zoomPlace(5)">⤢　전경 확대</button></div>`
  const content=i===5?city+essay(175,181):i===4?essay(227,233)+'<details class="lock"><summary>◇　스포일러 열람 · 제0구역 내부</summary>'+photo(4)+essay(234,245)+'</details>':photo(i)+essay([187,217,181,245][i],[217,227,187,259][i])
- show('ATLAS  /  BABEL','바벨 구역도','<div class="tabs">'+order.map(k=>`<button class="${k===i?'on':''}" onclick="atlas(${k})">${labels[k]}</button>`).join('')+'</div>'+content)
+ show('ATLAS  /  BABEL','바벨 구역도','<div class="tabs">'+order.map(k=>`<button class="${k===i?'on':''}" onclick="atlas(${k})">${labels[k]}</button>`).join('')+'</div>'+content);const photoView=inside.querySelector('.placePhoto');if(photoView)cut(photoView)
 }
 function zoomPlace(i){inspectArt('place'+i+'.webp',zones[i]||'바벨 전경')}
 function world(i=0){let sets=[[[9,25]],[[51,75],[75,109],[109,129],[141,171]],[[263,289],[289,311]],[[311,331],[331,357],[357,369]],[[369,395],[395,401]]][i];show('WORLD   /   BABEL','세계 기록',tabs(['작품 개요','연대기','세력','아이기스와 성흔','일상'],i,'world')+video([4,0,12,8,15][i])+'<div class="row"><button class="line" onclick="talk(1)">▷ 나레이션</button><button class="line" onclick="atlas(5)">구역도 ↗</button></div>'+sets.map(([a,b],k)=>k?fold(db[a],a+1,b):essay(a,b)).join('')+(i===1?fold('내전의 이면',130,141,true):i===4?fold('세 갈래 가치관',402,415,true):''))}
 const ids=[1165,1199,1243,1287,1331,1375,1419,1467,1481,1497,1513,1529,1545,1561,1577,1593]
 function codex(i){let a=ids[i],b=ids[i+1],k=db.findIndex((x,j)=>j>a&&x.startsWith('《'));show('TARGET  /  IDENTIFICATION','이단기 식별 도감',tabs(ids.slice(0,-1).map((_,j)=>j?'C-'+String(j).padStart(2,'0'):'양산기'),i,'codex')+`<div class="split"><img class="wide" src="c${i}.webp" alt="${db[a]}"><div><h3>${db[a]}</h3>${essay(a+1,k)}<button class="line" onclick="talk(0)">▷ 미확인 무전</button>${fold('신원 기록',k+1,i===6?1463:b,true)}</div></div>`)}
-function archive(i=0){let items=[[[1603,1635],[1635,1675],[1675,1733],[1733,1751],[1751,1779]],[[1783,1809],[1809,1835],[1835,1861],[1861,1891]],[[1895,1923],[1923,1939],[1939,1961],[1961,2019],[2019,db.length]]][i];show('ARCHIVE  /  BBL','기록실',tabs(['기밀 문서 · 녹취','단편 소설','플레이 가이드'],i,'archive')+'<img class="banner" src="'+['9.jpg','g4-3.webp','14.jpg'][i]+'">'+items.map(([a,b],j)=>fold(a===1751?'비공개 작업 일지':db[a].replace(/[《》]/g,''),a+1,b,i===1||j>=2)).join(''))}
+function archive(i=0){let items=[[[1603,1635],[1635,1675],[1675,1733],[1733,1751],[1751,1779]],[[1783,1809],[1809,1835],[1835,1861],[1861,1891]],[[1895,1923],[1923,1939],[1939,1961],[1961,2019],[2019,db.length]]][i];show('ARCHIVE  /  BBL','기록실',tabs(['기밀 문서 · 녹취','단편 소설','플레이 가이드'],i,'archive')+'<img class="banner" src="'+['9.jpg','g4-3.webp','14.jpg'][i]+'">'+items.map(([a,b],j)=>fold(a===1751?'비공개 작업 일지':db[a].replace(/[《》]/g,''),a+1,b,i===1||j>=2)).join(''));reader()}
 const tests=[['성벽 밖에서 실종자의 목소리가 들린다.','대피로부터 확보한다','명령을 멈추고 응답한다','주파수와 실종 기록을 대조한다'],['파트너의 신경 부하가 위험 수치를 넘었다.','엄호를 요청하고 함께 철수한다','명령을 거부하고 즉시 연결을 끊는다','접속 기록을 남겨 원인을 찾는다'],['기각된 출격 부적합 소견서를 발견했다.','지휘실에서 재심을 요구한다','당사자에게 원본을 넘긴다','기각한 사람의 기록을 추적한다'],['외벽 게이트가 닫히기까지 30초.','마지막까지 후퇴하는 부대를 지킨다','밖에 남은 한 사람을 데리러 간다','관제실에서 다른 진입로를 찾는다'],['모든 일이 끝난 뒤 남기고 싶은 것은?','누구든 돌아올 수 있는 집','스스로 선택할 수 있는 내일','지워진 이들의 진짜 이름']]
 let score=[]
 function quiz(n=0){if(!n){score=[0,0,0];focusPerson=undefined}if(n===5){let i=score.lastIndexOf(Math.max(...score));show('TEST  /  RESULT',['방벽 수호','이클립스','진실 추적'][i],'<img class="banner" src="'+[13,6,10][i]+'.jpg"><p>'+['당신은 명령 뒤에 있는 시민의 삶을 먼저 살핀다. 카나메와 레이처럼, 돌아올 곳을 지키는 일을 택했다.','당신은 눈앞의 한 사람을 위해 명령에 맞선다. 사쿠야와 아키가 감수한 선택에 가까워졌다.','당신은 납득할 때까지 기록을 따라간다. 미나토의 격납고와 토오야의 출격 기록에서 출발해 보자.'][i]+'</p><div class="row"><button class="red" onclick="route('+[0,2,1][i]+','+i+')">추천 설정으로 제작 ↗</button><button class="line" onclick="quiz()">다시 검사</button></div>');return}

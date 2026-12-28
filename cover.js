@@ -75,6 +75,27 @@ function inspectArt(src,alt){
  frame.onpointerdown=e=>{drag=[e.clientX-x,e.clientY-y];frame.setPointerCapture(e.pointerId)}
  frame.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];draw()}}
  frame.onpointerup=frame.onpointercancel=()=>drag=null
+ const match=src.match(/still([0-5])([0-4])\.webp$/)
+ if(match){
+ const who=Number(match[1]);let index=Number(match[2]),touch
+ const navigation=document.createElement('div')
+ navigation.className='stillControls'
+ navigation.innerHTML='<button aria-label="이전 사진">←</button><span aria-live="polite"></span><button aria-label="다음 사진">→</button>'
+ v.append(navigation)
+ function advance(delta){
+ index=(index+delta+5)%5;z=1;x=y=0;draw()
+ img.src='still'+who+index+'.webp';img.alt=names[who]+' · '+stillNames[index]
+ navigation.children[1].textContent=img.alt+'　0'+(index+1)+' / 05'
+ if(delta)cut(img)
+ }
+ navigation.children[0].onclick=()=>advance(-1)
+ navigation.children[2].onclick=()=>advance(1)
+ v.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1)}}
+ frame.ontouchstart=e=>touch=e.touches[0]
+ frame.ontouchend=e=>{if(!touch||z!==1)return;const p=e.changedTouches[0],dx=p.clientX-touch.clientX;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(p.clientY-touch.clientY))advance(dx<0?1:-1)}
+ advance(0)
+ }
+
  panel.append(v);v.onclose=()=>v.remove();v.showModal()
 }
 inside.addEventListener('click',e=>{if(e.target.matches('.stage img.wide,.split>img.wide'))inspectArt(e.target.src,e.target.alt)})
