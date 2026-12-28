@@ -35,14 +35,10 @@ skipToday.checked=skip
 if(!skip)openTrailer();else document.body.classList.add('entered')
 function shiftScene(i){
  speaker.textContent=names[i];affiliation.textContent=i?'특무방위청':'이클립스'
- if(!motionOff.matches){
- document.querySelectorAll('.caption, article p').forEach(el=>el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'}))
- film.animate([{opacity:.3},{opacity:1}],450)
- }
 }
 function transitionPage(){
- if(motionOff.matches)return
- inside.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
+ inside.getAnimations().forEach(a=>a.cancel())
+ if(!motionOff.matches&&!panel.open)cut(inside)
 }
 function onCover(){return !panel.open&&!trailer.open}
 document.addEventListener('keydown',e=>{

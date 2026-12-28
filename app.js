@@ -1,9 +1,27 @@
 const names=['사쿠야','레이','미나토','아키','카나메','토오야'], clips=[6,1,3,10,13,14]
 let current=0,paused=false
 song.volume=.32
-function choose(n){current=(n+6)%6;changeSceneFX(current);shiftScene(current);document.querySelector('article p').textContent='“'+quote(current)+'”';num.textContent='0'+(current+1);film.poster=clips[current]+'.jpg';film.src=clips[current]+'.mp4';film.autoplay=!paused;if(!paused)film.play().catch(()=>{});[...strip.children].forEach((b,i)=>b.classList.toggle('active',i===current))}
+let filmTimer
+function choose(n){
+ const i=(n+6)%6
+ if(i===current)return
+ current=i;changeSceneFX(i);shiftScene(i)
+ document.querySelector('article p').textContent='“'+quote(i)+'”'
+ num.textContent='0'+(i+1)
+ const old=film,el=document.createElement('video')
+ el.id='film';el.poster=clips[i]+'.jpg';el.muted=true;el.defaultMuted=true;el.loop=true;el.playsInline=true
+ el.style.translate=old.style.translate
+ old.pause();old.replaceWith(el);old.removeAttribute('src');old.load()
+ clearTimeout(filmTimer)
+ filmTimer=setTimeout(()=>{
+ if(!el.isConnected)return
+ el.src=clips[i]+'.mp4'
+ if(!paused&&onCover())el.play().catch(()=>{})
+ },75)
+ Array.from(strip.children).forEach((b,k)=>b.classList.toggle('active',k===i))
+}
 strip.innerHTML=names.map((n,i)=>`<button onclick="choose(${i})" class="${i?'':'active'}"><img src="${clips[i]}.jpg" alt=""><span>${n}</span></button>`).join('')
-function freeze(){paused=!film.paused;if(paused)film.pause();else film.play();pause.textContent=paused?'▶':'Ⅱ';pause.ariaLabel=paused?'배경 영상 재생':'배경 영상 정지'}
+function freeze(){paused=!paused;if(paused)film.pause();else if(film.hasAttribute("src"))film.play().catch(()=>{});pause.textContent=paused?'▶':'Ⅱ';pause.ariaLabel=paused?'배경 영상 재생':'배경 영상 정지'}
 function home(){panel.close();choose(0);document.querySelector('nav').classList.remove('open')}
 function toggleSong(){if(song.paused)song.play();else song.pause()}
 song.onplay=()=>statusText.textContent='ON';song.onpause=()=>statusText.textContent='OFF'

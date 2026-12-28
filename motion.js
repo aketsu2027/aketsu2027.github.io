@@ -18,53 +18,60 @@ cover.addEventListener('pointermove',e=>{
 cover.onpointerleave=()=>{for(const el of [film,mark,drift])el.style.translate=''}
 function cut(el){
  if(motionOff.matches)return
- el.animate([{clipPath:'polygon(0 0,0 0,0 100%,0 100%)',filter:'brightness(2)'},{clipPath:'polygon(0 0,130% 0,100% 100%,0 100%)',filter:'brightness(1)'}],{duration:630,easing:'cubic-bezier(.16,.75,.3,1)'})
+ el.getAnimations().forEach(a=>a.cancel())
+ el.animate([{opacity:.78},{opacity:1}],{duration:125,easing:'ease-out'})
 }
 function changeSceneFX(i){
- const name=drift.querySelector('.legend')
- name.textContent=lettering[i]
- if(motionOff.matches)return
- const old=document.createElement('canvas')
- if(film.videoWidth){
- old.width=film.videoWidth;old.height=film.videoHeight
- old.getContext('2d').drawImage(film,0,0)
- old.style.cssText='position:absolute;pointer-events:none;object-fit:cover;left:'+film.offsetLeft+'px;top:'+film.offsetTop+'px;width:'+film.offsetWidth+'px;height:'+film.offsetHeight+'px;object-position:'+getComputedStyle(film).objectPosition
- film.after(old)
- old.animate([{clipPath:'polygon(-35% 0,100% 0,100% 100%,-65% 100%)'},{clipPath:'polygon(135% 0,135% 0,105% 100%,105% 100%)'}],{duration:650,easing:'ease-in-out'}).onfinish=()=>old.remove()
- }
- name.animate([{opacity:0,translate:'12% 0'},{opacity:1,translate:'0 0'}],{duration:800})
- const slash=document.createElement('div');slash.className='slash';drift.append(slash);slash.onanimationend=()=>slash.remove()
+ drift.querySelector('.legend').textContent=lettering[i]
 }
 function album(i){
  const holder=document.createElement('section');holder.className='memories'
  holder.innerHTML='<h3>장면 기록　<small>STILLS / 05</small></h3><div>'+stillNames.map((s,j)=>'<button onclick="inspectArt(this.firstChild.src,this.firstChild.alt)"><img loading="lazy" src="still'+i+j+'.webp" alt="'+names[i]+' · '+s+'"><span>'+s+'</span></button>').join('')+'</div>'
  inside.querySelector('.row').after(holder)
- cut(stage);stage.insertAdjacentHTML('beforeend','<div class="stageName" aria-hidden="true">'+lettering[i]+'</div>')
+ stage.insertAdjacentHTML('beforeend','<div class="stageName" aria-hidden="true">'+lettering[i]+'</div>')
 }
 function pair(i,k){
  const pics=document.createElement('div');pics.className='pair'
  pics.innerHTML=[i,k].map((n,j)=>'<img src="still'+n+j+'.webp" alt="'+names[n]+'">').join('')
  reading.prepend(pics);cut(pics)
- if(!motionOff.matches)inside.querySelector('.edge[aria-pressed=true] .wire').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:540})
+ if(!motionOff.matches)inside.querySelector('.edge[aria-pressed=true] .wire').animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0)'}],{duration:160})
 }
 function reader(){
  const docs=[...inside.querySelectorAll(':scope>details')]
+ const book=document.createElement('section')
+ book.className='book'
+ book.innerHTML='<aside><div class="chapters"></div></aside><div class="sheet"><div class="leafNav"><button aria-label="이전 문서">← 이전</button><small></small><button aria-label="다음 문서">다음 →</button></div><select aria-label="문서 목록"></select><div class="paper" tabindex="0"></div></div>'
+ const [prev,next]=book.querySelectorAll('button'),list=book.querySelector('select'),menu=book.querySelector('.chapters'),page=book.querySelector('.paper')
+ const banner=inside.querySelector('.banner')
+ book.querySelector('aside').prepend(banner)
+ let index=-1
  docs.forEach((doc,i)=>{
- const row=document.createElement('div');row.className='leafNav'
- row.innerHTML='<button '+(i?'':'disabled')+'>← 이전 문서</button><small>0'+(i+1)+' / 0'+docs.length+'</small><button '+(i===docs.length-1?'disabled':'')+'>다음 문서 →</button>'
- doc.append(row)
- row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{
- const target=docs[i+(j?1:-1)];doc.open=false
- if(!target.classList.contains('lock'))target.open=true
- target.scrollIntoView({block:'center'});target.querySelector('summary').focus({preventScroll:true})
+ const title=doc.querySelector('summary').textContent
+ const b=document.createElement('button');b.textContent=title;b.onclick=()=>turn(i);menu.append(b)
+ list.add(new Option(title,i));doc.remove()
  })
- doc.ontoggle=()=>{
- if(!doc.open)return
- docs.forEach(d=>{if(d!==doc)d.open=false})
- if(!motionOff.matches)doc.animate([{transform:'perspective(950px) rotateY(-67deg)',opacity:.2},{transform:'perspective(950px) rotateY(0)',opacity:1}],{duration:550,easing:'ease-out'})
- doc.scrollIntoView({block:'start'})
+ inside.append(book)
+ function turn(n){
+ if(!docs[n]||n===index)return
+ const dir=n>index?1:-1,first=index<0
+ index=n;list.selectedIndex=n
+ prev.disabled=!n;next.disabled=n===docs.length-1
+ book.querySelector('small').textContent='0'+(n+1)+' / 0'+docs.length
+ Array.from(menu.children).forEach((b,k)=>b.setAttribute('aria-pressed',String(k===n)))
+ const doc=docs[n];doc.open=!doc.classList.contains('lock')
+ if(doc.open)doc.querySelector('summary').tabIndex=-1;page.replaceChildren(doc);page.scrollTop=0
+ if(!first&&!motionOff.matches)doc.animate([{opacity:.68,translate:dir*7+'px 0'},{opacity:1,translate:'0 0'}],{duration:145,easing:'ease-out'})
  }
- })
+ prev.onclick=()=>turn(index-1);next.onclick=()=>turn(index+1);list.onchange=()=>turn(list.selectedIndex)
+ let touch
+ page.ontouchstart=e=>touch=e.touches.length===1?e.touches[0]:null
+ page.ontouchend=e=>{
+ if(!touch||window.getSelection().toString())return
+ const p=e.changedTouches[0],dx=p.clientX-touch.clientX
+ if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(p.clientY-touch.clientY)*2)turn(index+(dx<0?1:-1))
+ touch=null
+ }
+ turn(0)
 }
 function liveID(){
  if(!document.getElementById('liveID'))profile.insertAdjacentHTML('beforebegin','<div id="liveID"><small>BABEL　 /　 PERSONNEL ID</small><strong></strong><span></span><b>임시</b></div>')
@@ -89,3 +96,4 @@ document.addEventListener('click',e=>{
  }
  }catch{}
 },true)
+
